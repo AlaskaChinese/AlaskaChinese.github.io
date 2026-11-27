@@ -1,54 +1,77 @@
 {{- with .Site.Params.comments.giscus -}}
-<div class="giscus-wrapper" style="margin-top: 1.5rem;">
-    <script
-        src="https://giscus.app/client.js"
-        data-repo="{{- .repo -}}"
-        data-repo-id="{{- .repoID -}}"
-        data-category="{{- .category -}}"
-        data-category-id="{{- .categoryID -}}"
-        data-mapping="{{- default "pathname" .mapping -}}"
-        data-strict="{{- default "0" .strict -}}"
-        data-reactions-enabled="{{- default "1" .reactionsEnabled -}}"
-        data-emit-metadata="{{- default "0" .emitMetadata -}}"
-        data-input-position="{{- default "top" .inputPosition -}}"
-        data-theme="{{- default "light" .lightTheme -}}"
-        data-lang="{{- default "zh-CN" .lang -}}"
-        data-loading="{{- default "lazy" .loading -}}"
-        crossorigin="anonymous"
-        async
-    ></script>
-
+<div class="giscus-wrapper">
     <script>
-        function setGiscusTheme(theme) {
-            let giscus = document.querySelector("iframe.giscus-frame");
-            if (giscus) {
-                giscus.contentWindow.postMessage(
-                    {
-                        giscus: {
-                            setConfig: {
-                                theme: theme,
+        (function () {
+            const lightTheme = {{ default "light" .lightTheme }};
+            const darkTheme = {{ default "dark_dimmed" .darkTheme }};
+
+            function getGiscusTheme() {
+                const scheme = document.documentElement.dataset.scheme;
+                if (scheme === "light") return lightTheme;
+                if (scheme === "dark") return darkTheme;
+                const saved = localStorage.getItem("StackColorScheme");
+                const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                return saved === "dark" || (saved !== "light" && prefersDark) ? darkTheme : lightTheme;
+            }
+
+            function setGiscusTheme(theme) {
+                const giscus = document.querySelector("iframe.giscus-frame");
+                if (giscus && giscus.contentWindow) {
+                    giscus.contentWindow.postMessage(
+                        {
+                            giscus: {
+                                setConfig: {
+                                    theme: theme,
+                                },
                             },
                         },
-                    },
-                    "https://giscus.app"
-                );
-            }
-        }
-
-        (function () {
-            addEventListener("message", (e) => {
-                if (event.origin !== "https://giscus.app") return;
-                handler();
-            });
-            window.addEventListener("onColorSchemeChange", handler);
-
-            function handler() {
-                if (document.documentElement.dataset.scheme === "light") {
-                    setGiscusTheme('{{- default "light" .lightTheme -}}');
-                } else {
-                    setGiscusTheme('{{- default "dark_dimmed" .darkTheme -}}');
+                        "https://giscus.app"
+                    );
+                    return true;
                 }
+                return false;
             }
+
+            const wrapper = document.currentScript && document.currentScript.parentElement;
+            if (!wrapper) return;
+
+            const initialTheme = getGiscusTheme();
+            let appliedTheme = initialTheme;
+
+            const script = document.createElement("script");
+            script.src = "https://giscus.app/client.js";
+            script.async = true;
+            script.crossOrigin = "anonymous";
+            script.dataset.repo = {{ .repo }};
+            script.dataset.repoId = {{ .repoID }};
+            script.dataset.category = {{ .category }};
+            script.dataset.categoryId = {{ .categoryID }};
+            script.dataset.mapping = {{ default "pathname" .mapping }};
+            script.dataset.strict = {{ printf "%v" (default "0" .strict) }};
+            script.dataset.reactionsEnabled = {{ printf "%v" (default "1" .reactionsEnabled) }};
+            script.dataset.emitMetadata = {{ printf "%v" (default "0" .emitMetadata) }};
+            script.dataset.inputPosition = {{ default "top" .inputPosition }};
+            script.dataset.theme = initialTheme;
+            script.dataset.lang = {{ default "zh-CN" .lang }};
+            script.dataset.loading = {{ default "lazy" .loading }};
+            wrapper.appendChild(script);
+
+            window.addEventListener("message", function onGiscusMessage(e) {
+                if (e.origin !== "https://giscus.app") return;
+                if (!(e.data && typeof e.data === "object" && e.data.giscus)) return;
+                window.removeEventListener("message", onGiscusMessage);
+                const current = getGiscusTheme();
+                if (current !== appliedTheme && setGiscusTheme(current)) {
+                    appliedTheme = current;
+                }
+            });
+
+            window.addEventListener("onColorSchemeChange", function () {
+                const next = getGiscusTheme();
+                if (next !== appliedTheme && setGiscusTheme(next)) {
+                    appliedTheme = next;
+                }
+            });
         })();
     </script>
 </div>

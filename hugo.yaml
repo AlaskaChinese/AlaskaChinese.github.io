@@ -1,5 +1,4 @@
-baseurl: https://alaskachinese.github.io
-locale: zh
+baseURL: https://alaskachinese.github.io
 theme: hugo-theme-stack
 title: AlaskaChinese's Blog
 copyright: AlaskaChinese's Blog
@@ -150,7 +149,7 @@ markup:
   goldmark:
     extensions:
       passthrough:
-        enable: true
+        enable: false
         delimiters:
           block:
             - - \[
@@ -164,7 +163,7 @@ markup:
       unsafe: true
   tableOfContents:
     endLevel: 4
-    ordered: true
+    ordered: false
     startLevel: 2
   highlight:
     noClasses: false
@@ -177,8 +176,8 @@ markup:
 
 frontmatter:
   lastmod:
-    - :git
     - lastmod
+    - :git
     - :fileModTime
 
 enableGitInfo: true

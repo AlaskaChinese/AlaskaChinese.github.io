@@ -1,0 +1,24 @@
+{{- $pages := partial "helper/pages.html" .Site.Home -}}
+{{- $result := slice -}}
+
+{{- range $pages -}}
+    {{- $cleanContent := .Content
+        | replaceRE `(?s)<td class="lntd">\s*<pre[^>]*>\s*<code[^>]*>\s*(?:<span class="lnt">.*?</span>\s*)*</code>\s*</pre>\s*</td>` ""
+        | replaceRE `(?s)<span class="ln">.*?</span>` ""
+        | replaceRE `</?(?:p|h[1-6]|li|br|tr|td|th|blockquote|pre|div)[^>]*>` " "
+        | plainify
+        | replaceRE "\r" ""
+        | replaceRE `[ \t\n]+` " "
+        | strings.TrimSpace
+    -}}
+    {{- $data := dict "title" .Title "date" .Date "permalink" .RelPermalink "content" $cleanContent -}}
+
+    {{- $image := partial "helper/image" (dict "Image" .Params.image "Resources" .Resources "Context" .) -}}
+    {{- if $image -}}
+        {{- $data = merge $data (dict "image" $image.Permalink) -}}
+    {{- end -}}
+
+    {{- $result = $result | append $data -}}
+{{- end -}}
+
+{{ jsonify $result }}

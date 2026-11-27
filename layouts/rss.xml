@@ -23,8 +23,10 @@
 {{- if ge $limit 1 -}}
     {{- $pages = $pages | first $limit -}}
 {{- end -}}
+{{- $baseURL := urls.Parse site.BaseURL -}}
+{{- $siteOrigin := printf "%s://%s" $baseURL.Scheme $baseURL.Host -}}
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML -}}
-{{- printf "\n<?xml-stylesheet type=\"text/xsl\" href=\"/rss-style.xsl\"?>" | safeHTML }}
+{{- printf "\n<?xml-stylesheet type=\"text/xsl\" href=%q?>" ("rss-style.xsl" | relURL) | safeHTML }}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
     <channel>
         <title>{{ if eq .Title .Site.Title }}{{ .Site.Title }}{{ else }}{{ with .Title }}{{ . }} on {{ end }}{{ .Site.Title }}{{ end }}</title>
@@ -34,8 +36,15 @@
         <language>{{ site.Language.Locale }}</language>{{ with $authorEmail }}
         <managingEditor>{{.}}{{ with $authorName }} ({{ . }}){{ end }}</managingEditor>{{ end }}{{ with $authorEmail }}
         <webMaster>{{ . }}{{ with $authorName }} ({{ . }}){{ end }}</webMaster>{{ end }}{{ with .Site.Copyright }}
-        <copyright>{{ . }}</copyright>{{ end }}{{ if not .Date.IsZero }}
-        <lastBuildDate>{{ (index $pages.ByLastmod.Reverse 0).Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>{{ end }}
+        <copyright>{{ . }}</copyright>{{ end }}
+        {{- with $pages -}}
+            {{- $latest := index .ByLastmod.Reverse 0 -}}
+            {{- $buildDate := $latest.Lastmod -}}
+            {{- if $buildDate.IsZero }}{{ $buildDate = $latest.PublishDate }}{{ end -}}
+            {{- if not $buildDate.IsZero }}
+        <lastBuildDate>{{ $buildDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+            {{- end -}}
+        {{- end -}}
         {{- with .OutputFormats.Get "RSS" -}}
         {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
         {{- end -}}
@@ -43,7 +52,11 @@
         <item>
             <title>{{ .Title }}</title>
             <link>{{ .Permalink }}</link>
-            <pubDate>{{ .PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+            {{- $pubDate := .PublishDate -}}
+            {{- if $pubDate.IsZero }}{{ $pubDate = .Lastmod }}{{ end -}}
+            {{- if not $pubDate.IsZero }}
+            <pubDate>{{ $pubDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+            {{- end -}}
             {{- with $authorEmail }}<author>{{ . }}{{ with $authorName }} ({{ . }}){{ end }}</author>{{ end }}
             <guid>{{ .Permalink }}</guid>
             <description>
@@ -53,9 +66,10 @@
                 {{- end -}}
                 {{- $image := partial "helper/image" (dict "Image" .Params.image "Resources" .Resources "Context" .) -}}
                 {{- if $image -}}
-                    {{- $imgTag := printf "<img src=\"%s\" alt=\"Featured image of post %s\" />" ($image.Permalink | absURL) .Title -}}
+                    {{- $imgTag := printf "<img src=\"%s\" alt=\"Featured image of post %s\" />" ($image.Permalink | absURL) (.Title | htmlEscape) -}}
                     {{- $content = printf "%s%s" $imgTag $content -}}
                 {{- end -}}
+                {{- $content = replaceRE `(href|src)="(/[^/"][^"]*|/)"` (printf `$1="%s$2"` $siteOrigin) $content -}}
                 {{- $content | transform.XMLEscape | safeHTML -}}
             </description>
         </item>

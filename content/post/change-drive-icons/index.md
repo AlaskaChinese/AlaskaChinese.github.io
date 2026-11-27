@@ -16,7 +16,7 @@ tags:
 本文整理了两种更换硬盘图标的方法：
 
 1. **方法一（推荐）：批量修改注册表** —— 免放文件在盘符根目录，稳定且适用于 Windows 10 / 11 内部固态与机械硬盘。
-2. **方法二：autorun.inf 配置文件法** —— 适合移动硬盘、U盘等便携设备。
+2. **方法二：autorun.inf 配置文件法** —— 适合移动硬盘、U 盘等便携设备。
 
 文中附上博主自用的图标以及图片转 `.ico` 的在线工具供大家自取下载。
 
@@ -38,10 +38,10 @@ tags:
 
 | 图标 | 下载链接 |
 | :---: | :---: |
-| ![](daimao1.png) | [点击下载 daimao1.ico](daimao1.ico) |
-| ![](daimao2.png) | [点击下载 daimao2.ico](daimao2.ico) |
+| ![daimao1 盘符图标预览](daimao1.png) | [点击下载 daimao1.ico](daimao1.ico) |
+| ![daimao2 盘符图标预览](daimao2.png) | [点击下载 daimao2.ico](daimao2.ico) |
 
-> 💡 **提示**：下载后，建议将图标放置在一个长期不会被误删的固定路径中，例如 `D:\alask\OneDrive\Pictures\ico\`。可以在下方的 PowerShell 脚本中将路径替换为你实际存放的位置。
+> 💡 **提示**：下载后，建议将图标放置在一个长期不会被误删的固定路径中，例如 `D:\Icons\`。可以在下方的 PowerShell 脚本中将路径替换为你实际存放的位置。
 
 ### 2. 将自己的图片转为 .ico 图标
 
@@ -64,8 +64,8 @@ Windows 原生支持在注册表中为每个盘符定义 `DriveIcons`。
 
 ```powershell
 # 1. 设置你的图标本地存储路径（按需修改为你存放图标的位置）
-$ico1 = "D:\alask\OneDrive\Pictures\ico\daimao1.ico"
-$ico2 = "D:\alask\OneDrive\Pictures\ico\daimao2.ico"
+$ico1 = "D:\Icons\daimao1.ico"
+$ico2 = "D:\Icons\daimao2.ico"
 
 # 2. 注册表基路径
 $base = "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\DriveIcons"

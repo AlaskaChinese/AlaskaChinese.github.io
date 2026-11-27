@@ -2,7 +2,7 @@ backend:
   name: github
   repo: AlaskaChinese/AlaskaChinese.github.io
   branch: main
-  # GitHub OAuth 代理地址（填入你的 Cloudflare Worker 地址后即可开启一键网页授权登录）
+  # GitHub OAuth 代理地址（Cloudflare Worker）
   base_url: https://sveltia-cms-auth.alaskachinese.workers.dev
 
 # 站点信息
@@ -10,8 +10,8 @@ site_url: https://alaskachinese.github.io
 display_url: https://alaskachinese.github.io
 logo_url: /img/avatar.png
 
-# 全局媒体存放目录（Decap/Sveltia CMS 必须声明）
-media_folder: "assets/img"
+# 全局媒体存放目录（静态资源由 Hugo 直接发布至 /img）
+media_folder: "static/img"
 public_folder: "/img"
 
 collections:
@@ -20,9 +20,9 @@ collections:
     label_singular: "文章"
     folder: "content/post"
     create: true
-    # Hugo Page Bundle 规范：每个文章是一个独立目录，内部有 index.md
+    # Hugo Page Bundle 规范：每篇文章为独立目录，内部为 index.md
     path: "{{slug}}/index"
-    # 上传的配图保存在文章当前目录下，方便引用
+    # 文章配图保存在当前文章目录内，便于直接相对引用
     media_folder: ""
     public_folder: ""
     slug: "{{slug}}"
@@ -32,12 +32,90 @@ collections:
       - label: "系统美化"
         field: "categories"
         pattern: "系统美化"
+      - label: "草稿"
+        field: "draft"
+        pattern: true
     fields:
       - { label: "文章标题", name: "title", widget: "string", required: true }
       - { label: "文章简介 (Description)", name: "description", widget: "text", required: false }
-      - { label: "发布时间", name: "date", widget: "datetime", format: "YYYY-MM-DDTHH:mm:ssZ", date_format: "YYYY-MM-DD", time_format: "HH:mm:ss", required: true }
-      - { label: "永久链接 Slug (英文/连字符)", name: "slug", widget: "string", required: true, hint: "例如：my-new-post" }
+      - { label: "发布时间", name: "date", widget: "datetime", format: "YYYY-MM-DDTHH:mm:ssZ", date_format: "YYYY-MM-DD", time_format: "HH:mm:ss", picker_utc: false, required: true }
+      - { label: "永久链接 Slug (小写英文/数字/连字符)", name: "slug", widget: "string", required: true, pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', '仅支持小写英文字母、数字与连字符 (-)'], hint: "例如：my-new-post" }
       - { label: "封面展示图", name: "image", widget: "image", required: false, choose_url: false }
       - { label: "分类 (Categories)", name: "categories", widget: "list", default: ["系统美化"], required: false }
-      - { label: "标签 (Tags)", name: "tags", widget: "list", default: ["技巧教程"], required: false }
+      - { label: "标签 (Tags)", name: "tags", widget: "list", default: ["Windows", "技巧"], required: false }
+      - { label: "草稿 (Draft)", name: "draft", widget: "boolean", default: false, required: false }
+      - { label: "数学公式 (KaTeX)", name: "math", widget: "boolean", default: false, required: false }
+      - { label: "版权声明覆盖 (License)", name: "license", widget: "string", required: false }
+      - label: "构建选项"
+        name: "build"
+        widget: "object"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "列表可见性", name: "list", widget: "select", options: ["always", "never", "local"], default: "always", required: false }
       - { label: "正文内容", name: "body", widget: "markdown", required: true }
+
+  - name: "categories"
+    label: "文章分类"
+    label_singular: "分类"
+    folder: "content/categories"
+    create: true
+    path: "{{slug}}/_index"
+    media_folder: ""
+    public_folder: ""
+    slug: "{{slug}}"
+    fields:
+      - { label: "分类名称", name: "title", widget: "string", required: true }
+      - { label: "分类描述", name: "description", widget: "text", required: false }
+      - { label: "Slug", name: "slug", widget: "string", required: true }
+      - { label: "封面图", name: "image", widget: "image", required: false, choose_url: false }
+      - label: "徽章配色"
+        name: "style"
+        widget: "object"
+        required: false
+        fields:
+          - { label: "背景色", name: "background", widget: "string", default: "#2a9d8f", required: false }
+          - { label: "文字色", name: "color", widget: "string", default: "#fff", required: false }
+
+  - name: "pages"
+    label: "独立页面"
+    files:
+      - label: "关于 (About)"
+        name: "about"
+        file: "content/page/about/index.md"
+        fields:
+          - { label: "标题", name: "title", widget: "string", required: true }
+          - { label: "描述", name: "description", widget: "text", required: false }
+          - { label: "Slug", name: "slug", widget: "hidden", default: "about" }
+          - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DDTHH:mm:ssZ", picker_utc: false, required: true }
+          - { label: "开启评论", name: "comments", widget: "boolean", default: true, required: false }
+          - { label: "正文内容", name: "body", widget: "markdown", required: true }
+      - label: "友链 (Links)"
+        name: "links"
+        file: "content/page/links/index.md"
+        media_folder: ""
+        public_folder: ""
+        fields:
+          - { label: "标题", name: "title", widget: "string", required: true }
+          - { label: "描述", name: "description", widget: "text", required: false }
+          - { label: "Slug", name: "slug", widget: "hidden", default: "links" }
+          - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DDTHH:mm:ssZ", picker_utc: false, required: true }
+          - { label: "开启评论", name: "comments", widget: "boolean", default: false, required: false }
+          - label: "友情链接列表"
+            name: "links"
+            widget: "list"
+            fields:
+              - { label: "站点名称", name: "title", widget: "string", required: true }
+              - { label: "简介", name: "description", widget: "string", required: false }
+              - { label: "网址", name: "website", widget: "string", required: true }
+              - { label: "图标", name: "image", widget: "image", required: false }
+          - { label: "正文内容", name: "body", widget: "markdown", required: false }
+      - label: "留言板 (Talk)"
+        name: "talk"
+        file: "content/page/talk/index.md"
+        fields:
+          - { label: "标题", name: "title", widget: "string", required: true }
+          - { label: "描述", name: "description", widget: "text", required: false }
+          - { label: "Slug", name: "slug", widget: "hidden", default: "talk" }
+          - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DDTHH:mm:ssZ", picker_utc: false, required: true }
+          - { label: "正文内容", name: "body", widget: "markdown", required: true }

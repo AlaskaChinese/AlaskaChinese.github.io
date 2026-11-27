@@ -1,10 +1,51 @@
 <!-- 加载进度条 -->
-<script src="https://npm.elemecdn.com/nprogress@0.2.0/nprogress.js" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="https://npm.elemecdn.com/nprogress@0.2.0/nprogress.css" crossorigin="anonymous" />
+<script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.js" integrity="sha384-Khp+WGU135XsFuEWvnA1WVJNvQ7T6CI9uxs+8RZes7B2JOmM5kjifb3AJ6V3JxY8" crossorigin="anonymous" defer></script>
 <script>
-    NProgress.start();
-    document.addEventListener("readystatechange", () => {
-        if (document.readyState === "interactive") NProgress.inc(0.8);
-        if (document.readyState === "complete") NProgress.done();
-    });
+    (function () {
+        function initNProgress() {
+            if (typeof NProgress === "undefined") return;
+            NProgress.configure({ showSpinner: false });
+
+            if (document.readyState === "complete") {
+                NProgress.done();
+                return;
+            }
+
+            let finished = false;
+            let fallbackTimer = null;
+
+            function finish() {
+                if (finished) return;
+                finished = true;
+                if (fallbackTimer !== null) {
+                    clearTimeout(fallbackTimer);
+                    fallbackTimer = null;
+                }
+                NProgress.done();
+            }
+
+            NProgress.start();
+            if (document.readyState === "interactive") {
+                NProgress.inc(0.8);
+            }
+
+            document.addEventListener("readystatechange", function onStateChange() {
+                if (document.readyState === "interactive") {
+                    NProgress.inc(0.8);
+                } else if (document.readyState === "complete") {
+                    document.removeEventListener("readystatechange", onStateChange);
+                    finish();
+                }
+            });
+
+            window.addEventListener("load", finish, { once: true });
+            fallbackTimer = setTimeout(finish, 4000);
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initNProgress, { once: true });
+        } else {
+            initNProgress();
+        }
+    })();
 </script>

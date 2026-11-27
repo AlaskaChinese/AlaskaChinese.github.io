@@ -2,7 +2,7 @@
 title: "关于"
 description: "关于 AlaskaChinese's Blog 博客作者与博客初心介绍，热衷于操作系统深度定制、效率工具探索与知识库建设。"
 slug: "about"
-date: 2026-11-09
+date: 2026-11-09T00:00:00+08:00
 menu:
     main:
         weight: -80

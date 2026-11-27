@@ -1,19 +1,26 @@
 ---
 title: "{{ replace .Name "-" " " | title }}"
-slug: "{{ replace .Name "-" " " | title }}"
+slug: "{{ .Name | urlize }}"
 description: ""
-date: "{{ .Date }}"
+date: {{ .Date }}
 image: ""
 math: false
 license: ""
-hidden: false
-draft: false 
-categories: [""]
-tags: [""]
+draft: false
+build:
+  list: always
+categories: []
+tags: []
 ---
 
 ## 前言
 
-正文内容...
+在此开始撰写文章内容...
+
+## 正文
+
+### 小节标题
+
+正文详情...
 
 ## 总结

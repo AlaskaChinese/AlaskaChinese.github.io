@@ -1,0 +1,14 @@
+{{- $dest := .Destination -}}
+{{- $parsed := urls.Parse $dest -}}
+{{- $isExternal := or (eq $parsed.Scheme "http") (eq $parsed.Scheme "https") -}}
+{{- $isRelative := and (not $parsed.Scheme) (not (strings.HasPrefix $dest "/")) (not (strings.HasPrefix $dest "#")) (not (strings.HasPrefix $dest "?")) -}}
+{{- if $isRelative -}}
+    {{- with .Page.Resources.GetMatch $dest -}}
+        {{- $dest = .RelPermalink -}}
+    {{- else -}}
+        {{- $base := strings.TrimSuffix "/" .Page.RelPermalink -}}
+        {{- $dest = printf "%s/%s" $base (strings.TrimPrefix "/" $dest) -}}
+    {{- end -}}
+{{- end -}}
+{{- $isDownload := strings.HasSuffix (lower $parsed.Path) ".ico" -}}
+<a class="link" href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener noreferrer"{{ end }}{{ if $isDownload }} download{{ end }}>{{ .Text | safeHTML }}</a>

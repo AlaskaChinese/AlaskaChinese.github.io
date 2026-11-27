@@ -1,8 +1,19 @@
-<!-- Microsoft Clarity -->
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "zb80qe0eaq");
+<!-- NProgress 样式表 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css" integrity="sha384-pwTVmaXgbbFRCYPBh1yaHpccJ0KzibGT/RTD3LUT0gjddQ1UkDxcimqlUvZaziZP" crossorigin="anonymous" />
+
+{{- if and hugo.IsProduction (ne .Kind "404") -}}
+{{- $clarityID := .Site.Params.clarity.id | default "zb80qe0eaq" -}}
+<!-- Microsoft Clarity（在 window.load 后异步注入，避免阻塞首屏加载） -->
+<script>
+    window.addEventListener("load", function () {
+        (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+            t = l.createElement(r);
+            t.async = 1;
+            t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0];
+            y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", {{ $clarityID }});
+    }, { once: true });
 </script>
+{{- end -}}

@@ -1,7 +1,7 @@
 <div class="article-list--compact links">
     {{ range $link := .Params.links }}
         <article>
-            <a href="{{ $link.website }}" target="_blank" rel="noopener">
+            <a href="{{ $link.website }}" target="_blank" rel="noopener noreferrer">
                 <div class="article-details">
                     <h2 class="article-title">
                         {{- $link.title -}}
@@ -15,10 +15,10 @@
                     </footer>
                 </div>
 
-                {{- $image := partial "helper/image" (dict "Image" $link.image "Resources" $.Resources "Context" .) -}}
+                {{- $image := partial "helper/image" (dict "Image" $link.image "Resources" $.Resources "Context" $) -}}
                 {{- with $image -}}
                     <div class="article-image">
-                        <img src="{{ .Permalink }}" alt="{{ $link.title }}" loading="lazy">
+                        <img src="{{ .Permalink }}" alt="{{ $link.title }}"{{- with .Width }} width="{{ . }}"{{ end }}{{- with .Height }} height="{{ . }}"{{ end }} loading="lazy">
                     </div>
                 {{ end }}
             </a>

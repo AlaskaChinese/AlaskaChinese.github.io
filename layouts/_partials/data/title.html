@@ -5,24 +5,28 @@
 {{- $title := slice -}}
 
 {{- if and $paginator $paginator.HasPrev -}}
-    <!-- Add page number-->
-    {{ $title = $title | append (printf "第 %d 页" $paginator.PageNumber) }}
+    {{- if hasPrefix site.Language.Lang "zh" -}}
+        {{- $title = $title | append (printf "第 %d 页" $paginator.PageNumber) -}}
+    {{- else -}}
+        {{- $title = $title | append (printf "Page %d" $paginator.PageNumber) -}}
+    {{- end -}}
 {{- end -}}
 
 {{- if .IsHome -}}
     {{- if and $pageTitle (ne $pageTitle $siteTitle) (ne $pageTitle "首页") -}}
-        {{ $title = $title | append (printf "%s - %s" $pageTitle $siteTitle) }}
+        {{- $title = $title | append $pageTitle $siteTitle -}}
     {{- else -}}
-        {{- $tagline := default "知是行之始，行是知之成" .Site.Params.sidebar.subtitle -}}
-        {{ $title = $title | append (printf "%s - %s" $siteTitle $tagline) }}
+        {{- $title = $title | append $siteTitle -}}
+        {{- with .Site.Params.sidebar.subtitle -}}
+            {{- $title = $title | append . -}}
+        {{- end -}}
     {{- end -}}
 {{- else -}}
     {{- if and $pageTitle (ne $pageTitle $siteTitle) -}}
-        {{ $title = $title | append $pageTitle }}
-        {{ $title = $title | append $siteTitle }}
+        {{- $title = $title | append $pageTitle $siteTitle -}}
     {{- else -}}
-        {{ $title = $title | append $siteTitle }}
+        {{- $title = $title | append $siteTitle -}}
     {{- end -}}
 {{- end -}}
 
-{{ return delimit $title " - " }}
+{{- return delimit $title " - " -}}

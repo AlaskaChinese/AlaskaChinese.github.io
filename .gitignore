@@ -3,6 +3,14 @@ public/
 resources/
 .hugo_build.lock
 
+# Generated IDE metadata
+assets/jsconfig.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
 # OS & Editor files
 .DS_Store
 Thumbs.db

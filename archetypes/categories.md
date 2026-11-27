@@ -1,9 +1,9 @@
 ---
 title: "{{ replace .Name "-" " " | title }}"
 description: ""
-slug: "{{ replace .Name "-" " " | title }}"
+slug: "{{ .Name | urlize }}"
 image: ""
 style:
-    background: "#2a9d8f"
-    color: "#fff"
+  background: "#2a9d8f"
+  color: "#fff"
 ---

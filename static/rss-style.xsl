@@ -1,32 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:atom="http://www.w3.org/2005/Atom">
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:atom="http://www.w3.org/2005/Atom">
   <xsl:output method="html" version="1.0" encoding="UTF-8" indent="yes"/>
   <xsl:template match="/">
+    <xsl:variable name="feedUrl">
+      <xsl:choose>
+        <xsl:when test="/rss/channel/atom:link[@rel='self']/@href">
+          <xsl:value-of select="/rss/channel/atom:link[@rel='self']/@href"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="/rss/channel/link"/>index.xml
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
     <html lang="zh-CN">
       <head>
         <meta charset="utf-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title><xsl:value-of select="/rss/channel/title"/> - RSS 订阅</title>
+        <script>
+          (function () {
+            var scheme = 'auto';
+            try {
+              scheme = localStorage.getItem('StackColorScheme') || 'auto';
+            } catch (e) {}
+            var prefersDark = window.matchMedia &amp;&amp; window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var resolved = (scheme === 'dark' || (scheme === 'auto' &amp;&amp; prefersDark)) ? 'dark' : 'light';
+            document.documentElement.dataset.scheme = resolved;
+          })();
+        </script>
         <style>
           :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+          }
+          @media (prefers-color-scheme: dark) {
+            :root:not([data-scheme="light"]) {
+              --bg: #0f172a;
+              --surface: #1e293b;
+              --border: #334155;
+              --text-main: #f8fafc;
+              --text-sub: #94a3b8;
+              --accent: #818cf8;
+              --accent-hover: #6366f1;
+            }
+          }
+          :root[data-scheme="dark"] {
             --bg: #0f172a;
             --surface: #1e293b;
             --border: #334155;
             --text-main: #f8fafc;
             --text-sub: #94a3b8;
-            --accent: #6366f1;
-            --accent-hover: #818cf8;
-          }
-          @media (prefers-color-scheme: light) {
-            :root {
-              --bg: #f8fafc;
-              --surface: #ffffff;
-              --border: #e2e8f0;
-              --text-main: #0f172a;
-              --text-sub: #64748b;
-              --accent: #4f46e5;
-              --accent-hover: #4338ca;
-            }
+            --accent: #818cf8;
+            --accent-hover: #6366f1;
           }
           * { box-sizing: border-box; margin: 0; padding: 0; }
           body {
@@ -73,7 +103,7 @@
             word-break: break-all;
           }
           .copy-btn {
-            background: var(--accent);
+            background: #4f46e5;
             color: #fff;
             border: none;
             padding: 0.45rem 1rem;
@@ -84,7 +114,7 @@
             transition: all 0.2s;
             white-space: nowrap;
           }
-          .copy-btn:hover { background: var(--accent-hover); }
+          .copy-btn:hover { background: #4338ca; }
           .tips {
             font-size: 0.85rem;
             color: var(--text-sub);
@@ -124,14 +154,14 @@
       <body>
         <div class="container">
           <a href="/" class="back-link">← 返回博客首页</a>
-          
+
           <div class="card">
             <h1>📡 <xsl:value-of select="/rss/channel/title"/></h1>
             <p>这是博客的 RSS 订阅源（RSS Feed）。你可以复制下方链接，粘贴到你常用的 RSS 阅读器中进行订阅：</p>
-            
+
             <div class="feed-url-box">
-              <span class="feed-url" id="feed-url"><xsl:value-of select="/rss/channel/link"/>index.xml</span>
-              <button class="copy-btn" onclick="copyFeedUrl()">复制订阅链接</button>
+              <span class="feed-url" id="feed-url"><xsl:value-of select="$feedUrl"/></span>
+              <button type="button" class="copy-btn" onclick="copyFeedUrl()">复制订阅链接</button>
             </div>
 
             <div class="tips">
@@ -144,7 +174,7 @@
             <xsl:for-each select="/rss/channel/item">
               <div class="post-item">
                 <div class="post-title">
-                  <a target="_blank">
+                  <a target="_blank" rel="noopener noreferrer">
                     <xsl:attribute name="href">
                       <xsl:value-of select="link"/>
                     </xsl:attribute>
@@ -158,13 +188,44 @@
         </div>
 
         <script>
+          function showCopyStatus(btn, label) {
+            btn.textContent = label;
+            setTimeout(function () { btn.textContent = '复制订阅链接'; }, 2000);
+          }
+
+          function fallbackCopy(text) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try {
+              ok = document.execCommand('copy');
+            } catch (e) {
+              ok = false;
+            }
+            document.body.removeChild(ta);
+            return ok;
+          }
+
           function copyFeedUrl() {
-            const url = document.getElementById('feed-url').innerText;
-            navigator.clipboard.writeText(url).then(() => {
-              const btn = document.querySelector('.copy-btn');
-              btn.innerText = '已复制 ✓';
-              setTimeout(() => { btn.innerText = '复制订阅链接'; }, 2000);
-            });
+            var urlEl = document.getElementById('feed-url');
+            var btn = document.querySelector('.copy-btn');
+            if (!urlEl || !btn) return;
+            var url = urlEl.textContent.trim();
+
+            if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).then(function () {
+                showCopyStatus(btn, '已复制 ✓');
+              }).catch(function () {
+                showCopyStatus(btn, fallbackCopy(url) ? '已复制 ✓' : '请手动复制');
+              });
+            } else {
+              showCopyStatus(btn, fallbackCopy(url) ? '已复制 ✓' : '请手动复制');
+            }
           }
         </script>
       </body>

@@ -2,19 +2,22 @@
 
     {{- $paginator := partial "helper/paginator.html" . -}}
 
-    <!-- 首页欢迎字幅 -->
+    <!-- 首页欢迎横幅 -->
     <div class="welcome">
-        <p style="font-size: 2rem; text-align: center; font-weight: bold">
-            <span class="shake"> 🍻 </span>
-            <span class="jump-text1"> Welcome</span>
-            <span class="jump-text2"> back </span>
-            <span class="jump-text3"> to </span>
-            <span class="jump-text4" style="color:#e99312">A</span><span class="jump-text4" style="color:#e99312">l</span><span class="jump-text5" style="color:#e99312">a</span><span class="jump-text6" style="color:#e99312">s</span><span class="jump-text7" style="color:#e99312">k</span><span class="jump-text8" style="color:#e99312">a</span><span class="jump-text8" style="color:#e99312">C</span><span class="jump-text8" style="color:#e99312">h</span><span class="jump-text8" style="color:#e99312">i</span><span class="jump-text8" style="color:#e99312">n</span><span class="jump-text8" style="color:#e99312">e</span><span class="jump-text8" style="color:#e99312">s</span><span class="jump-text8" style="color:#e99312">e</span><span class="jump-text8" style="color:#e99312">'s</span>
-            <span class="jump-text8" style="color:#e99312">Blog </span>
-            <span class="jump-text9"> ！ </span>
+        <p class="welcome__text" aria-label="Welcome back to AlaskaChinese's Blog !">
+            <span class="welcome__word shake" aria-hidden="true">🍻</span>
+            <span class="welcome__word welcome-jump" style="--i: 0;" aria-hidden="true">Welcome</span>
+            <span class="welcome__word welcome-jump" style="--i: 1;" aria-hidden="true">back</span>
+            <span class="welcome__word welcome-jump" style="--i: 2;" aria-hidden="true">to</span>
+            <span class="welcome__word welcome__word--brand" aria-hidden="true">
+                {{- range $idx, $ch := split "AlaskaChinese's" "" -}}
+                    <span class="welcome-jump" style="--i: {{ add $idx 3 }};">{{ $ch }}</span>
+                {{- end -}}
+            </span>
+            <span class="welcome__word welcome__word--brand welcome-jump" style="--i: 18;" aria-hidden="true">Blog</span>
+            <span class="welcome__word welcome-jump" style="--i: 19;" aria-hidden="true">！</span>
         </p>
     </div>
-    <!-- 首页欢迎字幅 -->
 
     <section class="article-list">
         {{ range $index, $element := $paginator.Pages }}
